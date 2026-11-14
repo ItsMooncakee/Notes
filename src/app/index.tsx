@@ -1,5 +1,5 @@
-import { ImagePicker } from '@/modules/gallery/prestation/ImagePicker';
+import { NotesView } from '@/modules/notes/presentation/NotesView';
 
 export default function Index() {
-  return <ImagePicker />;
+  return <NotesView />;
 }

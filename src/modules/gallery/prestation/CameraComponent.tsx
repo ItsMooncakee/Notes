@@ -1,55 +1,75 @@
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { ImagePreview } from './ImagePreview';
 
 type Props = {
-  onCapture: (uri: string) => void;
+  visible: boolean;
+  onSave: (uri: string) => void; // foto aceptada con el ✔
   onClose: () => void;
 };
 
-// Vista de cámara: maneja su propio permiso y la toma de la foto,
-// y devuelve la uri al padre con onCapture.
-export function CameraComponent({ onCapture, onClose }: Props) {
+// Todo lo de cámara: permiso, tomar la foto y su vista previa.
+export function CameraComponent({ visible, onSave, onClose }: Props) {
   const cameraRef = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
 
   useEffect(() => {
-    if (permission && !permission.granted && permission.canAskAgain) {
+    if (visible && permission && !permission.granted && permission.canAskAgain) {
       requestPermission();
     }
-  }, [permission]);
+  }, [visible, permission]);
 
   const takePicture = async () => {
     const photo = await cameraRef.current?.takePictureAsync();
-    if (photo) onCapture(photo.uri);
+    if (photo) setPreviewUri(photo.uri);
   };
 
-  if (!permission?.granted) {
-    return (
-      <View style={[styles.container, styles.center]}>
-        <Text style={styles.text}>Necesitamos acceso a la cámara</Text>
-        <Pressable style={styles.permBtn} onPress={requestPermission}>
-          <Text style={styles.text}>Dar permiso</Text>
-        </Pressable>
-        <Pressable onPress={onClose} style={{ marginTop: 16 }}>
-          <Text style={styles.text}>Volver</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  const handleClose = () => {
+    setPreviewUri(null);
+    onClose();
+  };
+
+  const handleSave = () => {
+    if (previewUri) onSave(previewUri);
+    handleClose();
+  };
 
   return (
-    <View style={styles.container}>
-      <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
-      <View style={styles.bottomBar}>
-        <Pressable onPress={onClose} hitSlop={10}>
-          <Ionicons name="arrow-back" size={34} color="#fff" />
-        </Pressable>
-        <Pressable style={styles.shutter} onPress={takePicture} />
-        <View style={{ width: 34 }} />
-      </View>
-    </View>
+    <Modal visible={visible} animationType="slide" onRequestClose={handleClose}>
+      {previewUri ? (
+        <ImagePreview
+          uri={previewUri}
+          onRetake={() => setPreviewUri(null)}
+          onSave={handleSave}
+          onDiscard={handleClose}
+        />
+      ) : !permission?.granted ? (
+        <View style={[styles.container, styles.center]}>
+          <Text style={styles.text}>Necesitamos acceso a la cámara</Text>
+          <Pressable style={styles.permBtn} onPress={requestPermission}>
+            <Text style={styles.text}>Dar permiso</Text>
+          </Pressable>
+          <Pressable onPress={handleClose} style={{ marginTop: 16 }}>
+            <Text style={styles.text}>Volver</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <View style={styles.container}>
+          <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
+          <View style={styles.bottomBar}>
+            <Pressable onPress={handleClose} hitSlop={10}>
+              <Ionicons name="arrow-back" size={34} color="#fff" />
+            </Pressable>
+            <Pressable style={styles.shutter} onPress={takePicture} />
+            <View style={{ width: 34 }} />
+          </View>
+        </View>
+      )}
+    </Modal>
   );
 }
 

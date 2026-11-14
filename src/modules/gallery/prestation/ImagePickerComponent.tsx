@@ -1,32 +1,56 @@
+import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { CameraComponent } from './CameraComponent';
+import { pickImagesFromLibrary } from './ImagePicker';
 
 type Props = {
   visible: boolean;
-  onCamera: () => void;
-  onGallery: () => void;
-  onCancel: () => void;
+  onClose: () => void;
+  onAdd: (uris: string[], album: string) => void; // le entrega las fotos a la galería
 };
 
-// Pantalla "Origen": solo muestra los 3 botones y avisa qué se presionó.
-export function ImagePickerComponent({ visible, onCamera, onGallery, onCancel }: Props) {
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <View style={styles.overlay}>
-        <View style={styles.box}>
-          <Text style={styles.title}>Origen</Text>
+// Pantalla "Origen": decide de dónde viene la foto (cámara o galería del teléfono).
+export function ImagePickerComponent({ visible, onClose, onAdd }: Props) {
+  const [cameraOpen, setCameraOpen] = useState(false);
 
-          <Pressable style={[styles.btn, styles.blue]} onPress={onCamera}>
-            <Text style={styles.btnText}>Cámara</Text>
-          </Pressable>
-          <Pressable style={[styles.btn, styles.blue]} onPress={onGallery}>
-            <Text style={styles.btnText}>Galería</Text>
-          </Pressable>
-          <Pressable style={[styles.btn, styles.orange]} onPress={onCancel}>
-            <Text style={styles.btnText}>Cancelar</Text>
-          </Pressable>
+  const handleCamera = () => {
+    onClose();
+    setCameraOpen(true);
+  };
+
+  const handleGallery = async () => {
+    onClose();
+    const uris = await pickImagesFromLibrary();
+    if (uris.length > 0) onAdd(uris, 'Galería');
+  };
+
+  return (
+    <>
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+        <View style={styles.overlay}>
+          <View style={styles.box}>
+            <Text style={styles.title}>Origen</Text>
+
+            <Pressable style={[styles.btn, styles.blue]} onPress={handleCamera}>
+              <Text style={styles.btnText}>Cámara</Text>
+            </Pressable>
+            <Pressable style={[styles.btn, styles.blue]} onPress={handleGallery}>
+              <Text style={styles.btnText}>Galería</Text>
+            </Pressable>
+            <Pressable style={[styles.btn, styles.orange]} onPress={onClose}>
+              <Text style={styles.btnText}>Cancelar</Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
+
+      <CameraComponent
+        visible={cameraOpen}
+        onSave={(uri) => onAdd([uri], 'Camera')}
+        onClose={() => setCameraOpen(false)}
+      />
+    </>
   );
 }
 
