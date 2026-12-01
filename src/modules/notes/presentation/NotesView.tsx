@@ -1,4 +1,4 @@
-// Pantalla principal de notas: lista, buscador, botón + y modal con el formulario.
+
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -17,7 +17,7 @@ export function NotesView() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
-  // Obtiene las notas de Supabase y las guarda en el estado
+
   const loadNotes = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -118,8 +118,15 @@ export function NotesView() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F7F7F7', paddingHorizontal: 18 },
-  title: { fontSize: 40, fontWeight: '500', color: '#111', marginTop: 16, marginBottom: 14, marginLeft: 6 },
-  search: {
+  
+  title: { fontSize: 45, 
+    fontWeight: '500', 
+    color: '#7686de', 
+    marginTop: 16, 
+    marginBottom: 14,
+     marginLeft: 6 },
+
+     search: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#EBEBEB',
@@ -131,7 +138,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: 17, color: '#111' },
   list: { paddingBottom: 120, flexGrow: 1 },
-  emptyText: { textAlign: 'center', color: '#888', fontSize: 16, marginTop: 80 },
+  emptyText: { textAlign: 'center', color: '#888', fontSize: 16, marginTop: 250 },
   errorText: { color: '#D93025', textAlign: 'center', marginBottom: 10 },
   fab: {
     position: 'absolute',
